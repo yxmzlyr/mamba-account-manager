@@ -1,6 +1,6 @@
 {
   "name": "mamba-account-manager",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "账号管理器 —— 本地加密存储账号密码，支持分类管理、云同步、备份与自动更新",
   "main": "./out/main/index.js",
   "author": "泽",
