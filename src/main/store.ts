@@ -189,7 +189,8 @@ class VaultStore {
   // ---------- 设置 ----------
 
   getSettings(): Settings {
-    return { ...this.getData().settings }
+    // 老金库可能缺少新增字段，用默认值兜底
+    return { ...DEFAULT_SETTINGS, ...this.getData().settings }
   }
 
   updateSettings(patch: Partial<Settings>): Settings {

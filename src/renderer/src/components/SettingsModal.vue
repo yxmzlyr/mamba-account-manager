@@ -42,6 +42,7 @@ const clipOptions = [
 const cfg = reactive({
   autoLockMinutes: state.settings?.autoLockMinutes ?? 5,
   clipboardClearSeconds: state.settings?.clipboardClearSeconds ?? 15,
+  privacyMode: state.settings?.privacyMode ?? false,
   updateAutoCheck: state.settings?.updateAutoCheck ?? false,
   updateFeedUrl: state.settings?.updateFeedUrl || BUILTIN_UPDATE_URL
 })
@@ -58,6 +59,9 @@ async function save(patch: Partial<typeof cfg>): Promise<void> {
 
 function setAutoCheck(v: boolean): void {
   void save({ updateAutoCheck: v })
+}
+function setPrivacy(v: boolean): void {
+  void save({ privacyMode: v })
 }
 function setFeedUrl(): void {
   void save({ updateFeedUrl: cfg.updateFeedUrl.trim() })
@@ -183,6 +187,14 @@ const updText = computed(() => {
               {{ o.label }}
             </button>
           </div>
+        </div>
+
+        <div class="opt inline">
+          <div class="opt-main">
+            <span class="opt-name">隐私模式（防截屏）</span>
+            <span class="opt-desc">开启后本窗口无法被截图/录屏，你自己也截不了；默认关闭</span>
+          </div>
+          <BToggle :model-value="cfg.privacyMode" @update:model-value="setPrivacy" />
         </div>
 
         <div class="opt inline">

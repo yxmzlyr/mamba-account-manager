@@ -4,6 +4,7 @@ import { writeFileSync } from 'fs'
 import { registerIpc, getLastActivity, sendUpdateStatus } from './ipc'
 import { store } from './store'
 import { initUpdater, probeUpdater } from './updater'
+import { applyContentProtection } from './privacy'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -28,20 +29,13 @@ function createWindow(): void {
 
   mainWindow.once('ready-to-show', () => mainWindow?.show())
 
-  // ---------- 安全加固：防截屏 / 防录屏 / 最小化即锁 ----------
-  // 系统级内容保护：截图、录屏、远程桌面抓到的是空白或黑块。
-  mainWindow.setContentProtection(true)
-  if (process.platform === 'win32') {
-    // 任务栏悬停预览也一并遮住（NodeSnook 同款做法）
-    try {
-      mainWindow.setThumbnailClip({ x: 0, y: 0, width: 1, height: 1 })
-    } catch {
-      /* 旧版系统不支持时忽略 */
-    }
-  }
+  // ---------- 隐私模式（防截屏，默认关闭）----------
+  // 窗口级能力：开了连你自己都截不了图，所以交给设置项控制，默认不启用。
+  applyContentProtection(store.getSettings().privacyMode)
   mainWindow.on('show', () => {
     // Electron 33/34 存在 hide() 后丢失内容保护的问题，重新显示时补一次
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setContentProtection(true)
+    if (!mainWindow || mainWindow.isDestroyed()) return
+    applyContentProtection(store.getSettings().privacyMode)
   })
   // 最小化即锁定：防止窗口缩到任务栏后，别人重新点开就能看到明文
   mainWindow.on('minimize', () => {

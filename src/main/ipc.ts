@@ -3,6 +3,7 @@ import { store } from './store'
 import { copyText, clearClipboardNow } from './clipboard'
 import { generatePassword, passwordStrength, passwordAnalysis } from './vault'
 import { getSyncStatus, syncNow } from './sync'
+import { applyContentProtection } from './privacy'
 import {
   exportEncryptedBackup,
   importEncryptedBackup,
@@ -70,7 +71,12 @@ export function registerIpc(): void {
 
   // ---------- 设置 ----------
   handle('settings:get', () => store.getSettings())
-  handle('settings:update', (patch: Partial<Settings>) => store.updateSettings(patch))
+  handle('settings:update', (patch: Partial<Settings>) => {
+    const next = store.updateSettings(patch)
+    // 隐私模式是窗口级能力，改完要立刻作用到现有窗口
+    if (typeof patch.privacyMode === 'boolean') applyContentProtection(patch.privacyMode)
+    return next
+  })
 
   // ---------- 工具 ----------
   handle('clipboard:copy', (text: string, secret: boolean) => copyText(String(text ?? ''), Boolean(secret)))

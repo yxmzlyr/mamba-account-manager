@@ -92,7 +92,18 @@ export async function checkForUpdates(feedUrl: string): Promise<UpdateStatus> {
     emit(s)
     return s
   } catch (err: any) {
-    const s: UpdateStatus = { state: 'error', message: err?.message || String(err) }
+    const raw = err?.message || String(err)
+    // 网络类错误给一句人能看懂的结论，别只甩 ERR_xxx
+    const isNetwork =
+      /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ERR_INTERNET_DISCONNECTED|net::|getaddrinfo/i.test(
+        raw
+      )
+    const s: UpdateStatus = {
+      state: 'error',
+      message: isNetwork
+        ? `连不上更新服务器（多半是网络或代理问题）。浏览器能打开 github.com 后再试一次。原始错误：${raw}`
+        : raw
+    }
     emit(s)
     return s
   }

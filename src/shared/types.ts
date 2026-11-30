@@ -33,6 +33,8 @@ export interface Account {
 export interface Settings {
   autoLockMinutes: number
   clipboardClearSeconds: number
+  /** 隐私模式：开启后窗口禁止被截图/录屏（默认关闭，否则自己也截不了图） */
+  privacyMode: boolean
   syncEnabled: boolean
   syncDir: string
   autoSync: boolean
@@ -101,6 +103,7 @@ export const BUILTIN_UPDATE_URL =
 export const DEFAULT_SETTINGS: Settings = {
   autoLockMinutes: 5,
   clipboardClearSeconds: 15,
+  privacyMode: false,
   syncEnabled: false,
   syncDir: '',
   autoSync: false,
