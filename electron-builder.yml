@@ -36,5 +36,8 @@ publish:
   provider: github
   owner: yxmzlyr
   repo: mamba-account-manager
+  # 默认是 draft（草稿），那样 releases/latest 取不到、客户端也更新不了。
+  # 显式设为 release，推 tag 后直接发布。
+  releaseType: release
 electronDownload:
   cache: .cache/electron
