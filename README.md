@@ -90,6 +90,11 @@ git tag v1.1.1 && git push && git push origin v1.1.1
 
 CI 会校验「标签版本 == package.json 版本」，然后打包、上传 `latest.yml` + 安装包 + 便携版 + blockmap 到 Release。
 
+> 实现细节：流水线用 `electron-builder --publish never` 打包，再用 `gh release create/upload --clobber` 上传 ——
+> 因为 electron-builder 自带的 `--publish always` 在 CI 上出现过只上传部分资产的情况（`latest.yml` 缺失会导致客户端 404）。
+> 发行说明放在 `.github/release-notes/<版本>.md`，CI 自动引用。
+> 若某个 Release 是草稿或资产不全，提交信息里带 `[publish]` / `[repair]` 推一次即可转正或补齐。
+
 > 仍可本地手动发布：`npm run build:win` 后把 `release/` 下三个文件拖到 Release 页。
 
 > ⚠️ 两个硬性前提：仓库必须有**至少一个提交**（空仓库无法发布 Release，本项目已有一个初始 README 提交）；仓库必须是**公开**的（私有仓库的 Release 需要鉴权，自动更新取不到）。
