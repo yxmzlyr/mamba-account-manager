@@ -13,6 +13,8 @@
 - **一键生成强密码**：长度 6–64 与字符集可调，加密安全随机源生成，附四段强度评估。
 - **云同步**：把加密金库同步到任意云盘同步文件夹（OneDrive / 坚果云等），云端只看到密文，含三方哈希冲突检测。
 - **TXT 批量导入**：把 `.txt` 直接拖进窗口即可导入；文件名（如「游戏账号.txt」）自动作为分类名，段内 `分类=xxx` 可覆盖单个账号。支持 `【标题】` + `字段=值` 键值对，可在「备份与导出」里下载模板。
+- **密码强度（zxcvbn）**：用 Dropbox 的 zxcvbn 算法评估，能识别常见泄露密码、键盘连键、生日、重复字符，并给出中文改进建议。
+- **防截屏 / 最小化即锁**：主窗口启用系统级内容保护（截图、录屏、任务栏预览都是空白），最小化立即锁定。
 - **备份与恢复**：加密备份导出/导入；明文 JSON/CSV 导出/导入（迁移用）。
 - **自动锁定**：闲置指定时长后锁定，需重新输入主密码；可设为「从不」。
 - **自动更新**：内置更新源，设置里留空即用内置地址，点「检查更新」无需手填；检测并下载新版本，重启后生效。
@@ -74,12 +76,21 @@ PREVIEW_EMPTY=1 ... scripts/preview.cjs   # 空账号库状态
 
 **当前状态：v1.1.0 已发布**（三个资产齐全，`latest/download/latest.yml` 与 `latest/download/*.exe` 实测可直连下载）。
 
-### 发布新版本（3 步）
+### 发布新版本（2 步，CI 自动完成）
 
-1. 改 `package.json` 的 `version`（例如 1.1.1）后重新打包：`npm run build:win`。
-2. 打开仓库 Releases → **Draft a new release** → Tag 填 `v1.1.1` → 上传 `release/` 下三个文件：
-   `latest.yml`、`mamba-account-manager-Setup-1.1.1.exe`、`mamba-account-manager-Setup-1.1.1.exe.blockmap` → **Publish release**。
-3. 老版本客户端点「检查更新」即可发现并下载新版本，重启后生效。
+源码已推到本仓库，推一个版本标签即可自动打包并发布（`.github/workflows/release.yml`，用 GitHub 自带的 `GITHUB_TOKEN`，无需本地 Token、不用开代理）：
+
+```bash
+# 1. 改 package.json 的 version（如 1.1.1），提交
+git add -A && git commit -m "release: 1.1.1"
+
+# 2. 打标签并推送，剩下的云端自动做
+git tag v1.1.1 && git push && git push origin v1.1.1
+```
+
+CI 会校验「标签版本 == package.json 版本」，然后打包、上传 `latest.yml` + 安装包 + 便携版 + blockmap 到 Release。
+
+> 仍可本地手动发布：`npm run build:win` 后把 `release/` 下三个文件拖到 Release 页。
 
 > ⚠️ 两个硬性前提：仓库必须有**至少一个提交**（空仓库无法发布 Release，本项目已有一个初始 README 提交）；仓库必须是**公开**的（私有仓库的 Release 需要鉴权，自动更新取不到）。
 > 资产文件名用 ASCII（`mamba-account-manager-*`），避免 GitHub 对中文名做百分号编码导致下载失败；软件展示名、安装界面、快捷方式仍是「账号管理器」。
