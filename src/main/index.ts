@@ -1,8 +1,9 @@
 import { app, BrowserWindow, shell, Menu } from 'electron'
 import { join } from 'path'
+import { writeFileSync } from 'fs'
 import { registerIpc, getLastActivity, sendUpdateStatus } from './ipc'
 import { store } from './store'
-import { initUpdater } from './updater'
+import { initUpdater, probeUpdater } from './updater'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -114,9 +115,26 @@ if (!gotLock) {
     }
   })
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     app.setAppUserModelId('com.mamba.accountmanager')
     Menu.setApplicationMenu(null)
+
+    // 诊断钩子：AMB_UPDATE_PROBE=1 时只验证自动更新组件能否加载，不开窗口直接退出
+    if (process.env.AMB_UPDATE_PROBE === '1') {
+      const msg = await probeUpdater()
+      try {
+        writeFileSync(
+          process.env.AMB_UPDATE_PROBE_OUT || join(app.getPath('userData'), 'updater-probe.txt'),
+          msg,
+          'utf8'
+        )
+      } catch {
+        /* 写不进去就算了 */
+      }
+      app.exit(msg.startsWith('OK') ? 0 : 1)
+      return
+    }
+
     createWindow()
     registerIpc()
     initUpdater((status) => {

@@ -7,13 +7,21 @@ type OnStatus = (status: UpdateStatus) => void
 let onStatus: OnStatus | null = null
 let cachedUpdater: any = null
 let currentFeedUrl = ''
+let lastLoadError = ''
 
 async function getUpdater(): Promise<any | null> {
-  if (!app.isPackaged) return null
+  if (!app.isPackaged) {
+    lastLoadError = '当前是开发版（未打包），自动更新只在安装版生效'
+    return null
+  }
   if (cachedUpdater) return cachedUpdater
   try {
-    const mod = await import('electron-updater')
-    cachedUpdater = mod.autoUpdater
+    const mod: any = await import('electron-updater')
+    // ESM 互操作坑：打包后 autoUpdater 常挂在 default 上，
+    // 直接取 mod.autoUpdater 会得到 undefined（曾导致误报"开发模式"）
+    const autoUpdater = mod.autoUpdater ?? mod.default?.autoUpdater
+    if (!autoUpdater) throw new Error('electron-updater 未导出 autoUpdater')
+    cachedUpdater = autoUpdater
     cachedUpdater.autoDownload = false
     cachedUpdater.autoInstallOnAppQuit = true
     cachedUpdater.on('checking-for-update', () => emit({ state: 'checking' }))
@@ -31,7 +39,8 @@ async function getUpdater(): Promise<any | null> {
       emit({ state: 'error', message: err?.message || String(err) })
     )
     return cachedUpdater
-  } catch {
+  } catch (err: any) {
+    lastLoadError = '自动更新组件加载失败：' + (err?.message || String(err))
     return null
   }
 }
@@ -54,7 +63,10 @@ function applyFeedUrl(updater: any, url: string): void {
 export async function checkForUpdates(feedUrl: string): Promise<UpdateStatus> {
   const updater = await getUpdater()
   if (!updater) {
-    const s: UpdateStatus = { state: 'error', message: '开发模式下无法检查更新，请使用打包后的版本' }
+    const s: UpdateStatus = {
+      state: 'error',
+      message: lastLoadError || '自动更新不可用，请使用安装版'
+    }
     emit(s)
     return s
   }
@@ -89,4 +101,10 @@ export async function checkForUpdates(feedUrl: string): Promise<UpdateStatus> {
 export function installUpdate(): void {
   if (!cachedUpdater) return
   cachedUpdater.quitAndInstall(false, true)
+}
+
+/** 诊断用：只验证 autoUpdater 能否加载，不发网络请求。 */
+export async function probeUpdater(): Promise<string> {
+  const u = await getUpdater()
+  return u ? 'OK autoUpdater loaded' : lastLoadError || 'UNKNOWN'
 }
