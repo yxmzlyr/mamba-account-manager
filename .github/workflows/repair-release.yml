@@ -1,0 +1,52 @@
+name: Repair release assets
+
+# 兜底：electron-builder 的 --publish always 在 CI 上出现过「只上传部分资产」的情况，
+# 导致 releases/latest 缺 latest.yml（客户端 404）。这个工作流改为：
+# 只打包（--publish never），再用 gh release upload --clobber 显式补齐资产。
+# 提交信息里带 [repair] 时触发。
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  repair:
+    if: contains(github.event.head_commit.message, '[repair]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Package (no publish)
+        run: npx electron-builder --win --publish never
+        env:
+          ELECTRON_MIRROR: https://npmmirror.com/mirrors/electron/
+
+      - name: Upload assets to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          echo "目标 Release: $TAG"
+          ls -lh release/
+          gh release upload "$TAG" \
+            release/latest.yml \
+            release/*.exe \
+            release/*.exe.blockmap \
+            --clobber
+          echo "--- 上传后核对 ---"
+          gh release view "$TAG" --json tagName,isDraft,assets
