@@ -1,0 +1,35 @@
+name: Publish draft
+
+# 用途：electron-builder 默认把 Release 建成草稿，草稿不会出现在 releases/latest，
+# 客户端也就更新不到。把 [publish] 写进提交信息推一次，这个工作流就会把
+# 「当前 package.json 版本」对应的草稿转正，并补上 release-notes/<版本>.md 的说明。
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    # 只有提交信息里带 [publish] 才执行，平时推代码不会动
+    if: contains(github.event.head_commit.message, '[publish]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          echo "目标版本: $TAG"
+          NOTES=".github/release-notes/$VERSION.md"
+          if [ -f "$NOTES" ]; then
+            gh release edit "$TAG" --draft=false --latest --title "$VERSION" --notes-file "$NOTES"
+          else
+            gh release edit "$TAG" --draft=false --latest --title "$VERSION"
+          fi
+          gh release view "$TAG" --json tagName,isDraft,assets
