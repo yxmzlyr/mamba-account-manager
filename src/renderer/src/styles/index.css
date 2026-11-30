@@ -1,0 +1,266 @@
+/* ============================================================
+   账号管理器 · 设计令牌（暗色专业工具）
+   主张：全站只保留一个暖色（铜），其余收敛为冷中性灰；
+        界面靠「底色分层 + 1px 细线」，不靠卡片与阴影。
+   ============================================================ */
+
+:root {
+  /* ---------- 背景：6 级，每级亮度差 2–4% ---------- */
+  --bg-void: #0b0c0e;
+  --bg-rail: #0d0e11;
+  --bg-app: #131417;
+  --bg-panel: #17181c;
+  --bg-surface: #1a1b1f;
+  --bg-raised: #22242a;
+  --bg-input: #101114;
+  --bg-hover: #1d1e23;
+  --bg-active: #24262c;
+
+  /* ---------- 文字 ---------- */
+  --text-1: #e6e7ea;
+  --text-2: #a2a6ae;
+  --text-3: #7b7f89;
+  --text-4: #4e5158;
+  --text-invert: #171008;
+
+  /* ---------- 线 ---------- */
+  --line: #23252b;
+  --line-strong: #2e3138;
+  --line-emphasis: #3d4048;
+
+  /* ---------- 强调色：暖铜橙 ---------- */
+  --copper: #d98a50;
+  --copper-hover: #e69a63;
+  --copper-active: #c07840;
+  --copper-text: #e8a878;
+  --copper-soft: #2a211a;
+  --copper-line: #6b4426;
+  --copper-ring: rgba(217, 138, 80, 0.3);
+  --focus-ring: #d98a50;
+
+  /* ---------- 语义色（暗底柔化） ---------- */
+  --danger: #e0575d;
+  --danger-soft: #2b1a1c;
+  --danger-line: #6b2f33;
+  --warning: #dda24b;
+  --warning-soft: #2b2317;
+  --warning-line: #6a4d22;
+  --success: #4aa87c;
+  --success-soft: #16251e;
+  --success-line: #2c5343;
+  --info: #5a94d6;
+  --info-soft: #151f2b;
+  --info-line: #2b4459;
+
+  /* ---------- 圆角（禁 12/14/16/20） ---------- */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-pill: 999px;
+
+  /* ---------- 间距 ---------- */
+  --s-1: 2px;
+  --s-2: 4px;
+  --s-3: 6px;
+  --s-4: 8px;
+  --s-5: 12px;
+  --s-6: 16px;
+  --s-7: 20px;
+  --s-8: 24px;
+  --s-9: 32px;
+  --s-10: 48px;
+
+  /* ---------- 字体 ---------- */
+  --font-sans: 'Segoe UI Variable Text', 'Microsoft YaHei UI', 'Microsoft YaHei',
+    'Source Han Sans SC', 'HarmonyOS Sans SC', 'PingFang SC', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', 'JetBrains Mono', 'Consolas', 'SF Mono', 'Menlo', monospace;
+
+  /* ---------- 字号 ---------- */
+  --fs-micro: 11px;
+  --fs-meta: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-lg: 15px;
+  --fs-xl: 20px;
+  --fs-display: 26px;
+  --lh-tight: 1.25;
+  --lh-normal: 1.55;
+  --lh-loose: 1.7;
+  --tracking-label: 0.08em;
+
+  /* ---------- 动效 ---------- */
+  --dur-1: 100ms;
+  --dur-2: 150ms;
+  --dur-3: 220ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---------- 阴影：仅浮层 ---------- */
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line-strong);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-normal);
+  color: var(--text-1);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  user-select: none;
+}
+
+::selection {
+  background: var(--copper-soft);
+  color: var(--text-1);
+}
+
+/* ---------- 细型滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: var(--r-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--line-emphasis);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input,
+textarea {
+  border: none;
+  background: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-4);
+}
+
+/* 焦点：暗底上 ring 会糊，统一用实心铜 outline，不被 overflow 裁剪 */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- 工具类 ---------- */
+.mono {
+  font-family: var(--font-mono);
+  font-weight: 450;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'zero' 1;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  font-size: var(--fs-micro);
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  color: var(--text-4);
+  font-weight: 500;
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 过渡：只碰 opacity / transform ---------- */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.pop-enter-active {
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    transform var(--dur-3) var(--ease-out);
+}
+.pop-leave-active {
+  transition:
+    opacity var(--dur-2) var(--ease-in-out),
+    transform var(--dur-2) var(--ease-in-out);
+}
+.pop-enter-from,
+.pop-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.slide-enter-active,
+.slide-leave-active {
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    transform var(--dur-3) var(--ease-out);
+}
+.slide-enter-from,
+.slide-leave-to {
+  opacity: 0;
+  transform: translateX(10px);
+}
+
+/* 解锁后列表淡入 */
+.rise-enter-active {
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+.rise-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}

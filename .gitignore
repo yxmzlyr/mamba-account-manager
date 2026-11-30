@@ -1,0 +1,10 @@
+node_modules/
+out/
+release/
+release-out*/
+dist/
+.cache/
+.workbuddy/
+dev.log.md
+*.log
+.DS_Store
