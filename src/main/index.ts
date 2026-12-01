@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell, Menu } from 'electron'
+import { app, BrowserWindow, shell, Menu, dialog } from 'electron'
 import { join } from 'path'
 import { writeFileSync } from 'fs'
 import { registerIpc, getLastActivity, sendUpdateStatus } from './ipc'
@@ -7,6 +7,15 @@ import { initUpdater, probeUpdater } from './updater'
 import { applyContentProtection } from './privacy'
 
 let mainWindow: BrowserWindow | null = null
+
+/** 读隐私模式开关。金库锁定时 getSettings 会抛错，这里必须兜住，否则窗口创建即崩溃。 */
+function privacyEnabled(): boolean {
+  try {
+    return store.getSettings().privacyMode === true
+  } catch {
+    return false
+  }
+}
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -31,11 +40,11 @@ function createWindow(): void {
 
   // ---------- 隐私模式（防截屏，默认关闭）----------
   // 窗口级能力：开了连你自己都截不了图，所以交给设置项控制，默认不启用。
-  applyContentProtection(store.getSettings().privacyMode)
+  applyContentProtection(privacyEnabled())
   mainWindow.on('show', () => {
     // Electron 33/34 存在 hide() 后丢失内容保护的问题，重新显示时补一次
     if (!mainWindow || mainWindow.isDestroyed()) return
-    applyContentProtection(store.getSettings().privacyMode)
+    applyContentProtection(privacyEnabled())
   })
   // 最小化即锁定：防止窗口缩到任务栏后，别人重新点开就能看到明文
   mainWindow.on('minimize', () => {
@@ -102,6 +111,15 @@ const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
   app.quit()
 } else {
+  // 未捕获异常写日志，避免"双击没反应"这种无声失败
+  process.on('uncaughtException', (err) => {
+    try {
+      writeFileSync(join(app.getPath('userData'), 'crash.log'), String(err?.stack || err), 'utf8')
+    } catch {
+      /* ignore */
+    }
+    dialog.showErrorBox('账号管理器启动异常', String(err?.message || err))
+  })
   app.on('second-instance', () => {
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore()
@@ -138,6 +156,15 @@ if (!gotLock) {
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()
     })
+  }).catch((err) => {
+    // 启动阶段抛错时，至少要让用户看见原因，而不是"双击没反应"
+    try {
+      const msg = String(err?.stack || err)
+      writeFileSync(join(app.getPath('userData'), 'crash.log'), msg, 'utf8')
+      dialog.showErrorBox('账号管理器启动失败', msg)
+    } catch {
+      /* ignore */
+    }
   })
 
   app.on('window-all-closed', () => {
