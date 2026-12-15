@@ -5,6 +5,8 @@ declare global {
   interface Window {
     api: Api
   }
+  /** 构建时注入的应用版本号（来自 package.json） */
+  const __APP_VERSION__: string
 }
 
 declare module '*.vue' {

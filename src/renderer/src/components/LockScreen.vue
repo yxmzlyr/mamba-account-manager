@@ -3,8 +3,17 @@ import { ref, watch } from 'vue'
 import BInput from './base/BInput.vue'
 import BButton from './base/BButton.vue'
 import { unlock } from '../composables/store'
+import { useClock } from '../composables/clock'
 
 const emit = defineEmits<{ (e: 'unlocked'): void }>()
+
+const { time, date } = useClock()
+const SHORTCUTS = [
+  ['Ctrl K', '搜索账号'],
+  ['Enter', '复制选中密码'],
+  ['Ctrl N', '新增账号'],
+  ['Ctrl L', '立即锁定']
+]
 
 const password = ref('')
 const error = ref('')
@@ -68,6 +77,22 @@ async function submit(): Promise<void> {
         </BButton>
       </div>
     </div>
+
+    <aside class="side" aria-hidden="true">
+      <div class="clock mono">{{ time }}</div>
+      <div class="date">{{ date }}</div>
+      <dl class="facts">
+        <div><dt>账号库</dt><dd>已加密</dd></div>
+        <div><dt>算法</dt><dd class="mono">AES-256-GCM · scrypt</dd></div>
+        <div><dt>存储</dt><dd>仅本机，不联网上传</dd></div>
+      </dl>
+      <div class="keys">
+        <div v-for="k in SHORTCUTS" :key="k[0]" class="key-row">
+          <kbd class="mono">{{ k[0] }}</kbd>
+          <span>{{ k[1] }}</span>
+        </div>
+      </div>
+    </aside>
   </div>
 </template>
 
@@ -142,6 +167,71 @@ async function submit(): Promise<void> {
 }
 
 /* 错误只改底线颜色；不使用抖动、Toast 或整屏变色 */
+.side {
+  position: absolute;
+  right: 12vw;
+  top: 50%;
+  width: 260px;
+  transform: translateY(-50%);
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+}
+.clock {
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+.date {
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+.facts {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.facts div {
+  display: flex;
+  gap: 12px;
+  font-size: var(--fs-meta);
+}
+.facts dt {
+  width: 48px;
+  flex: none;
+  color: var(--text-4);
+}
+.facts dd {
+  color: var(--text-2);
+}
+.keys {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.key-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-meta);
+  color: var(--text-3);
+}
+.key-row kbd {
+  min-width: 56px;
+  font-size: var(--fs-micro);
+  color: var(--text-2);
+}
+@media (max-width: 1000px) {
+  .side {
+    display: none;
+  }
+}
 .screen :deep(.bare.error .field) {
   border-bottom-color: var(--danger);
 }

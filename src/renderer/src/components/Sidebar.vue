@@ -222,7 +222,7 @@ const statusText = computed(() => {
   color: var(--text-1);
 }
 .item.active {
-  background: #1b1c21;
+  background: var(--bg-nav-active);
   box-shadow: inset 2px 0 0 var(--copper);
   color: var(--text-1);
 }

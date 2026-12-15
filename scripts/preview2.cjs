@@ -124,9 +124,11 @@ app.whenReady().then(async () => {
   await key('Escape')
   await sleep(400)
 
-  // 设置 → 新建分类
+  // 设置 → 分类 tab → 新建分类
   await key(',', { ctrlKey: true })
   await sleep(420)
+  await clickExact('分类')
+  await sleep(240)
   await clickHas('新建分类')
   await sleep(500)
   await shot('03-category')

@@ -64,7 +64,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey, true))
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.62);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;

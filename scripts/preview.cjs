@@ -160,6 +160,45 @@ app.whenReady().then(async () => {
   win.setContentSize(1180, 760)
   await sleep(400)
 
+  // 切换到工作室界面（浅色）
+  await key(',', { ctrlKey: true })
+  await sleep(360)
+  await clickText('界面')
+  await sleep(240)
+  await clickText('工作室')
+  await sleep(300)
+  await key('Escape')
+  await sleep(400)
+  await shot('12-studio-light')
+
+  // 打开抽屉查看态 & 原地编辑态
+  await run(`(() => { const c = document.querySelector('.card'); if (c) c.click(); return 'ok' })()`)
+  await sleep(400)
+  await shot('13-studio-drawer')
+  await run(`(() => { const b = document.querySelector('button[title="原地编辑"]'); if (b) b.click(); return 'ok' })()`)
+  await sleep(360)
+  await shot('14-studio-edit')
+  await key('Escape')
+  await sleep(240)
+  await key('Escape')
+  await sleep(300)
+
+  // 打开命令面板
+  await key('k', { ctrlKey: true })
+  await sleep(360)
+  await shot('15-studio-palette')
+  await key('Escape')
+  await sleep(280)
+
+  // 切换工作室暗色 & 锁屏
+  await run(`(() => { const b = document.querySelector('button[aria-label="切换明暗主题"]'); if (b) b.click(); return 'ok' })()`)
+  await sleep(360)
+  await shot('16-studio-dark')
+
+  await key('l', { ctrlKey: true })
+  await sleep(600)
+  await shot('17-studio-lock')
+
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify({ result, log, errors }, null, 2))
   app.exit(0)
 })

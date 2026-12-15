@@ -12,10 +12,11 @@ import {
   selectAccount,
   setFilter,
   AUDIT,
-  STALE_DAYS
+  STALE_DAYS,
+  WEAK_LEN
 } from '../composables/store'
 import { copySecret, copyPlain } from '../composables/clipboard'
-import { relativeTime, absoluteMonth } from '../composables/time'
+import { relativeTime, absoluteMonth, daysSince } from '../composables/time'
 import { toastSuccess } from '../composables/toast'
 import type { Account } from '../../../shared/types'
 
@@ -117,6 +118,42 @@ watch(
   }
 )
 
+/* ---------- 密码健康：强度 + 重复 / 过短 / 久未更新 ---------- */
+const strength = ref(0)
+let strengthSeq = 0
+watch(
+  () => [account.value?.id, account.value?.password] as const,
+  async ([, pw]) => {
+    const seq = ++strengthSeq
+    if (!pw) {
+      strength.value = 0
+      return
+    }
+    const s = await window.api.passwordStrength(pw).catch(() => 0)
+    if (seq === strengthSeq) strength.value = Math.max(1, Math.min(4, s))
+  },
+  { immediate: true }
+)
+const STRENGTH_LABEL = ['', '弱', '一般', '良好', '很强']
+const STRENGTH_COLOR = ['', 'var(--danger)', 'var(--warning)', 'var(--info)', 'var(--success)']
+
+const issues = computed(() => {
+  const a = account.value
+  if (!a) return []
+  const out: { tone: 'warn' | 'danger'; text: string; filter: string }[] = []
+  if (audit.value.duplicate.ids.includes(a.id)) {
+    const same = state.accounts.filter((x) => x.id !== a.id && x.password && x.password === a.password).length
+    out.push({ tone: 'warn', text: `与另外 ${same} 个账号使用相同密码`, filter: AUDIT.duplicate })
+  }
+  if (audit.value.weak.ids.includes(a.id)) {
+    out.push({ tone: 'danger', text: `密码只有 ${a.password.length} 位，建议至少 ${WEAK_LEN} 位`, filter: AUDIT.weak })
+  }
+  if (audit.value.stale.ids.includes(a.id)) {
+    out.push({ tone: 'warn', text: `${daysSince(a.updatedAt)} 天未更新，建议定期更换`, filter: AUDIT.stale })
+  }
+  return out
+})
+
 onUnmounted(() => {
   clearRevealTimers()
   if (copyTimer !== null) clearTimeout(copyTimer)
@@ -203,30 +240,28 @@ function stamp(ts: number): string {
           </div>
           <h2 class="title">{{ account.title || '未命名' }}</h2>
           <div class="actions">
-            <button class="act" :class="{ on: account.favorite }" type="button"
-              :title="account.favorite ? '取消收藏' : '收藏'" @click="emit('toggle-favorite', account)">
-              <Icon :name="account.favorite ? 'star-filled' : 'star'" :size="14" />
-            </button>
-            <button class="act" type="button" title="编辑" @click="emit('edit', account)">
-              <Icon name="edit" :size="14" />
-            </button>
-            <button class="act danger" type="button" title="删除" @click="emit('remove', account)">
+            <BButton variant="secondary" size="sm" @click="emit('edit', account)">
+              <Icon name="edit" :size="13" />
+              编辑
+            </BButton>
+            <BButton
+              variant="ghost"
+              size="sm"
+              class="fav-btn"
+              :class="{ on: account.favorite }"
+              @click="emit('toggle-favorite', account)"
+            >
+              <Icon :name="account.favorite ? 'star-filled' : 'star'" :size="13" />
+              {{ account.favorite ? '已收藏' : '收藏' }}
+            </BButton>
+            <button class="act danger" type="button" title="删除（Ctrl ⌫）" @click="emit('remove', account)">
               <Icon name="trash" :size="14" />
+              <span class="sr-only">删除</span>
             </button>
           </div>
         </header>
 
         <div class="fields">
-          <div class="field-row">
-            <span class="field-label">分类</span>
-            <span class="cat-value">
-              <span class="cat-ico" :style="{ color: category?.color || 'var(--text-3)' }">
-                <Icon :name="category?.icon || 'folder'" :size="14" />
-              </span>
-              {{ category?.name || '其他' }}
-            </span>
-          </div>
-
           <div class="field-row">
             <span class="field-label">账号</span>
             <div class="value-box">
@@ -260,6 +295,9 @@ function stamp(ts: number): string {
             <span class="field-label">网址</span>
             <div class="value-box">
               <span class="value ellipsis link" title="打开网址" @click="openUrl(account.url)">{{ account.url }}</span>
+              <button class="mini" type="button" title="在浏览器中打开" @click="openUrl(account.url)">
+                <Icon name="external" :size="13" />
+              </button>
             </div>
             <button class="copy-btn" type="button" title="复制网址" @click="copyField(account.url, 'url')">
               <Icon :name="copiedKey === 'url' ? 'check' : 'copy'" :size="13" />
@@ -290,10 +328,45 @@ function stamp(ts: number): string {
           </div>
         </div>
 
-        <p v-if="account.note" class="note">{{ account.note }}</p>
+        <section v-if="account.password" class="health">
+          <div class="health-head">
+            <span class="eyebrow">密码健康</span>
+            <span class="health-label mono" :style="{ color: STRENGTH_COLOR[strength] }">{{ STRENGTH_LABEL[strength] }}</span>
+          </div>
+          <div class="health-bars">
+            <span
+              v-for="i in 4"
+              :key="i"
+              class="hbar"
+              :style="{ background: i <= strength ? STRENGTH_COLOR[strength] : 'var(--line)' }"
+            />
+          </div>
+          <button
+            v-for="it in issues"
+            :key="it.filter"
+            class="issue"
+            :class="it.tone"
+            type="button"
+            title="在列表中查看同类账号"
+            @click="setFilter(it.filter)"
+          >
+            <Icon name="warning" :size="12" />
+            <span class="ellipsis">{{ it.text }}</span>
+          </button>
+          <p v-if="!issues.length" class="issue ok">
+            <Icon name="check" :size="12" />
+            <span>未发现重复、过短或长期未更新</span>
+          </p>
+        </section>
+
+        <section v-if="account.note" class="note-sec">
+          <span class="eyebrow">备注</span>
+          <p class="note">{{ account.note }}</p>
+        </section>
       </div>
 
       <footer class="dfoot">
+        <span class="updated mono">创建于 {{ stamp(account.createdAt) }}</span>
         <span class="updated mono">更新于 {{ stamp(account.updatedAt) }}</span>
       </footer>
     </div>
@@ -341,6 +414,9 @@ function stamp(ts: number): string {
 .cat-name { font-size: 11px; letter-spacing: 0.04em; color: var(--text-3); }
 .title { margin-top: 10px; font-size: 20px; font-weight: 500; line-height: 1.3; color: var(--text-1); word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .actions { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+.actions .act.danger { margin-left: auto; }
+.fav-btn.on { color: var(--copper-text); }
+.fav-btn.on:hover { color: var(--copper-text); }
 .act { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--r-sm); color: var(--text-3); transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
 .act:hover { background: var(--bg-hover); color: var(--text-1); }
 .act.on { color: var(--copper); }
@@ -362,7 +438,19 @@ function stamp(ts: number): string {
 .copy-btn:hover { color: var(--text-1); }
 .tag-value { flex: 1; min-width: 0; font-size: 11px; color: var(--text-3); line-height: 32px; word-break: break-word; }
 .tag-text { margin-right: 6px; }
-.note { margin: 14px 24px 0; padding: 8px 10px; background: var(--bg-input); border-radius: var(--r-sm); font-size: 13px; line-height: var(--lh-normal); color: var(--text-2); white-space: pre-wrap; word-break: break-word; }
-.dfoot { flex: none; padding: 16px 24px 20px; }
+.note-sec { margin: 22px 24px 0; display: flex; flex-direction: column; gap: 8px; }
+.note { padding: 8px 10px; background: var(--bg-input); border-radius: var(--r-sm); font-size: 13px; line-height: var(--lh-normal); color: var(--text-2); white-space: pre-wrap; word-break: break-word; user-select: text; }
+.health { margin: 22px 24px 0; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.health-head { display: flex; align-items: center; justify-content: space-between; }
+.health-label { font-size: 11px; }
+.health-bars { display: flex; gap: 4px; margin-bottom: 2px; }
+.hbar { flex: 1; height: 3px; border-radius: var(--r-xs); transition: background-color var(--dur-2) var(--ease-out); }
+.issue { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 12px; color: var(--text-2); text-align: left; }
+.issue.warn :deep(svg) { color: var(--warning); flex: none; }
+.issue.danger :deep(svg) { color: var(--danger); flex: none; }
+.issue.ok { color: var(--text-3); }
+.issue.ok :deep(svg) { color: var(--success); flex: none; }
+button.issue:hover { color: var(--text-1); }
+.dfoot { flex: none; padding: 16px 24px 20px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .updated { font-size: 11px; color: var(--text-3); }
 </style>

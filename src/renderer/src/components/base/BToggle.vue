@@ -48,13 +48,14 @@ const emit = defineEmits<{ (e: 'update:modelValue', v: boolean): void }>()
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #cfd2d8;
+  background: var(--toggle-knob);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
   transition:
     transform var(--dur-2) var(--ease-out),
     background-color var(--dur-2) var(--ease-out);
 }
 .btoggle.on .knob {
   transform: translateX(16px);
-  background: #1a1108;
+  background: var(--toggle-knob-on);
 }
 </style>

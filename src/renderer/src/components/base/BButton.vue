@@ -115,7 +115,7 @@ withDefaults(
   color: var(--copper-text);
 }
 .soft:hover:not(:disabled) {
-  background: #33281e;
+  background: var(--copper-soft-hover);
 }
 
 .spinner {

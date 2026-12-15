@@ -205,10 +205,10 @@ watch(
         <span class="head-title">{{ viewMeta.title }}</span>
         <span class="head-count">{{ viewMeta.count }}</span>
       </div>
-      <BButton size="sm" variant="secondary" @click="emit('add-account')">
-        <Icon name="plus" :size="13" />
-        新增
-      </BButton>
+      <button class="head-add" type="button" title="新增账号（Ctrl N）" @click="emit('add-account')">
+        <Icon name="plus" :size="15" />
+        <span class="sr-only">新增账号</span>
+      </button>
     </header>
 
     <div class="subhead">
@@ -345,6 +345,19 @@ watch(
 }
 
 /* ---------- 搜索 ---------- */
+.head-add {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  border: 1px solid var(--line-strong);
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+.head-add:hover { color: var(--text-1); border-color: var(--line-emphasis); background: var(--bg-hover); }
 .subhead { flex: none; padding: 0 18px 10px; }
 .search-wrap { position: relative; }
 .search-wrap :deep(input) { padding-right: 24px; }
@@ -379,9 +392,11 @@ watch(
 
 /* ---------- 列表 ---------- */
 .list { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
-/* 容器本身不画铜框：选中行左侧 2px 铜条已承担焦点指示（ARIA listbox 惯例）。
-   键盘进入时只用 1px 内描边提示边界，避免整列被橙色围一圈。 */
-.list:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--line-emphasis); }
+/* 容器本身不画框：选中行左侧 2px 铜条已承担焦点指示（ARIA listbox 惯例）。
+   键盘进入时只把选中行底色加深一档，避免整列被围一圈线。 */
+.list:focus,
+.list:focus-visible { outline: none; box-shadow: none; }
+.list:focus-visible .row.selected { background: var(--bg-active); }
 
 .row {
   height: 52px; padding: 0 16px 0 18px;
@@ -393,7 +408,7 @@ watch(
 }
 .row:hover { background: var(--bg-hover); }
 .row.selected {
-  background: #1e2025;
+  background: var(--bg-selected);
   box-shadow: inset 2px 0 0 var(--copper), inset 0 -1px 0 var(--line);
 }
 .row-icon { flex: none; opacity: 0.8; }

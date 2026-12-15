@@ -115,6 +115,20 @@ async function submit(): Promise<void> {
       </div>
       <p v-if="failMsg" class="fail">{{ failMsg }}</p>
     </div>
+
+    <aside class="side" aria-hidden="true">
+      <div class="side-eyebrow mono">SECURITY SPEC</div>
+      <dl class="facts">
+        <div><dt>加密算法</dt><dd class="mono">AES-256-GCM</dd></div>
+        <div><dt>密钥派生</dt><dd class="mono">scrypt</dd></div>
+        <div><dt>存储方式</dt><dd>仅本机文件，不联网上传</dd></div>
+      </dl>
+      <ul class="tips">
+        <li>主密码至少 8 位，建议混合大小写、数字与符号</li>
+        <li>主密码不落盘、无法找回，请妥善保管</li>
+        <li>建库后可随时在「备份」中导出加密副本</li>
+      </ul>
+    </aside>
   </div>
 </template>
 
@@ -228,5 +242,66 @@ async function submit(): Promise<void> {
 }
 .screen :deep(.bare.error .field:focus-within) {
   border-bottom-color: var(--danger);
+}
+
+.side {
+  position: absolute;
+  right: 12vw;
+  top: 50%;
+  width: 260px;
+  transform: translateY(-50%);
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+}
+.side-eyebrow {
+  font-size: var(--fs-micro);
+  letter-spacing: 0.14em;
+  color: var(--text-4);
+}
+.facts {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.facts div {
+  display: flex;
+  gap: 12px;
+  font-size: var(--fs-meta);
+}
+.facts dt {
+  width: 60px;
+  flex: none;
+  color: var(--text-4);
+}
+.facts dd {
+  color: var(--text-2);
+}
+.tips {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--text-3);
+}
+.tips li {
+  position: relative;
+  padding-left: 12px;
+}
+.tips li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--copper-text);
+}
+@media (max-width: 1000px) {
+  .side {
+    display: none;
+  }
 }
 </style>

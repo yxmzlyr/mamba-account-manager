@@ -15,12 +15,14 @@
   --bg-input: #101114;
   --bg-hover: #1d1e23;
   --bg-active: #24262c;
+  --bg-selected: #1e2025; /* 列表选中行 */
+  --bg-nav-active: #1b1c21; /* 导航选中项 */
 
   /* ---------- 文字 ---------- */
   --text-1: #e6e7ea;
   --text-2: #a2a6ae;
   --text-3: #7b7f89;
-  --text-4: #4e5158;
+  --text-4: #5d616a; /* 提亮一档：计数 / 快捷键提示在暗底上更易辨认 */
   --text-invert: #171008;
 
   /* ---------- 线 ---------- */
@@ -36,6 +38,7 @@
   --copper-soft: #2a211a;
   --copper-line: #6b4426;
   --copper-ring: rgba(217, 138, 80, 0.3);
+  --copper-soft-hover: #33281e;
   --focus-ring: #d98a50;
 
   /* ---------- 语义色（暗底柔化） ---------- */
@@ -98,6 +101,145 @@
 
   /* ---------- 阴影：仅浮层 ---------- */
   --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line-strong);
+  --shadow-card: 0 0 0 1px var(--line);
+  --shadow-card-hover: 0 0 0 1px var(--line-emphasis);
+
+  /* ---------- 遮罩 / 控件细节 ---------- */
+  --overlay: rgba(0, 0, 0, 0.62);
+  --mask: rgba(11, 12, 14, 0.82);
+  --toggle-knob: #cfd2d8;
+  --toggle-knob-on: #1a1108;
+  color-scheme: dark;
+}
+
+/* ============================================================
+   工作室界面（Studio）· 浅色
+   说明：沿用同一套变量名，--copper* 在工作室中代表「强调色」（靛蓝），
+        这样所有共享弹窗无需改动即可换肤。
+   ============================================================ */
+html[data-ui='studio'] {
+  --bg-void: #e9ecf3;
+  --bg-rail: #ffffff;
+  --bg-app: #f4f5f8;
+  --bg-panel: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-input: #f1f3f7;
+  --bg-hover: #eef0f5;
+  --bg-active: #e6e9f0;
+  --bg-selected: #eef0fd;
+  --bg-nav-active: #eef0fd;
+
+  --text-1: #1a1d26;
+  --text-2: #484e5e;
+  --text-3: #6a7082;
+  --text-4: #979dab;
+  --text-invert: #ffffff;
+
+  --line: #e6e8ee;
+  --line-strong: #d8dbe3;
+  --line-emphasis: #c2c7d2;
+
+  --copper: #5b5bd6;
+  --copper-hover: #4e4ec8;
+  --copper-active: #4444b4;
+  --copper-text: #4a4ac4;
+  --copper-soft: #eeeefd;
+  --copper-soft-hover: #e3e3fb;
+  --copper-line: #c6c6f2;
+  --copper-ring: rgba(91, 91, 214, 0.22);
+  --focus-ring: #5b5bd6;
+
+  --danger: #d63c4a;
+  --danger-soft: #fdecee;
+  --danger-line: #f2c1c6;
+  --warning: #b8740b;
+  --warning-soft: #fdf4e2;
+  --warning-line: #efd5a2;
+  --success: #1c9560;
+  --success-soft: #e5f5ed;
+  --success-line: #b3e0c9;
+  --info: #2d76d2;
+  --info-soft: #e8f1fc;
+  --info-line: #bad3f2;
+
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+
+  --shadow-pop: 0 20px 50px rgba(22, 27, 45, 0.16), 0 0 0 1px rgba(22, 27, 45, 0.06);
+  --shadow-card: 0 1px 2px rgba(22, 27, 45, 0.05), 0 0 0 1px var(--line);
+  --shadow-card-hover: 0 10px 28px rgba(22, 27, 45, 0.1), 0 0 0 1px var(--line-strong);
+
+  --overlay: rgba(20, 24, 38, 0.36);
+  --mask: rgba(244, 245, 248, 0.88);
+  --toggle-knob: #ffffff;
+  --toggle-knob-on: #ffffff;
+  color-scheme: light;
+}
+
+/* 工作室 · 暗色 */
+html[data-ui='studio'][data-theme='dark'] {
+  --bg-void: #0d0f15;
+  --bg-rail: #151821;
+  --bg-app: #10131a;
+  --bg-panel: #171a24;
+  --bg-surface: #191d28;
+  --bg-raised: #212533;
+  --bg-input: #12151f;
+  --bg-hover: #1d2130;
+  --bg-active: #252a3a;
+  --bg-selected: #222547;
+  --bg-nav-active: #222547;
+
+  --text-1: #e8eaf2;
+  --text-2: #a8adbf;
+  --text-3: #80869b;
+  --text-4: #5f6578;
+  --text-invert: #ffffff;
+
+  --line: #232837;
+  --line-strong: #2e3345;
+  --line-emphasis: #3d4358;
+
+  --copper: #7171ee;
+  --copper-hover: #8383f4;
+  --copper-active: #6262de;
+  --copper-text: #a3a3fa;
+  --copper-soft: #22234a;
+  --copper-soft-hover: #2b2c5a;
+  --copper-line: #47489a;
+  --copper-ring: rgba(113, 113, 238, 0.3);
+  --focus-ring: #7171ee;
+
+  --danger: #f06a75;
+  --danger-soft: #371c23;
+  --danger-line: #6c2f38;
+  --warning: #e5a948;
+  --warning-soft: #32281a;
+  --warning-line: #6a5128;
+  --success: #3ebe85;
+  --success-soft: #142f28;
+  --success-line: #2a5b47;
+  --info: #5c9bf0;
+  --info-soft: #172640;
+  --info-line: #2c4972;
+
+  --shadow-pop: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--line-strong);
+  --shadow-card: 0 0 0 1px var(--line);
+  --shadow-card-hover: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--line-emphasis);
+
+  --overlay: rgba(0, 0, 0, 0.55);
+  --mask: rgba(16, 19, 26, 0.88);
+  --toggle-knob: #e8eaf2;
+  --toggle-knob-on: #ffffff;
+  color-scheme: dark;
+}
+
+/* 换肤时颜色平滑过渡（仅背景/文字，不影响布局） */
+html[data-ui='studio'] body {
+  transition: background-color var(--dur-3) var(--ease-out), color var(--dur-3) var(--ease-out);
 }
 
 * {
