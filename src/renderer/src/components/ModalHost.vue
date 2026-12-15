@@ -52,7 +52,7 @@ function fromSettings(target: 'sync' | 'backup'): void {
 
 <style scoped>
 .drop-mask {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 1500;
   display: flex;

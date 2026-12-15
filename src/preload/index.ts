@@ -56,6 +56,16 @@ const api: Api = {
     const handler = () => cb()
     ipcRenderer.on('app:locked', handler)
     return () => ipcRenderer.removeListener('app:locked', handler)
+  },
+
+  windowMinimize: () => ipcRenderer.invoke('window:minimize'),
+  windowToggleMaximize: () => ipcRenderer.invoke('window:toggleMaximize'),
+  windowIsMaximized: () => ipcRenderer.invoke('window:isMaximized'),
+  windowClose: () => ipcRenderer.invoke('window:close'),
+  onWindowMaximized: (cb) => {
+    const handler = (_e: unknown, maximized: boolean) => cb(maximized)
+    ipcRenderer.on('window:maximized', handler)
+    return () => ipcRenderer.removeListener('window:maximized', handler)
   }
 }
 

@@ -36,7 +36,7 @@ const progress = computed(() => {
 
 <style scoped>
 .cbar {
-  position: fixed;
+  position: absolute;
   left: 0;
   right: 0;
   bottom: 0;

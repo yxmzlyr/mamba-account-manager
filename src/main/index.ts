@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell, Menu, dialog } from 'electron'
+import { app, BrowserWindow, shell, Menu, dialog, ipcMain } from 'electron'
 import { join } from 'path'
 import { writeFileSync } from 'fs'
 import { registerIpc, getLastActivity, sendUpdateStatus } from './ipc'
@@ -19,14 +19,17 @@ function privacyEnabled(): boolean {
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
-    width: 1180,
-    height: 760,
-    minWidth: 940,
-    minHeight: 620,
+    width: 1212,
+    height: 792,
+    minWidth: 972,
+    minHeight: 652,
     title: '账号管理器',
     show: false,
+    frame: false,
+    transparent: true,
+    hasShadow: false,
     autoHideMenuBar: true,
-    backgroundColor: '#131417',
+    backgroundColor: '#00000000',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -37,6 +40,12 @@ function createWindow(): void {
   })
 
   mainWindow.once('ready-to-show', () => mainWindow?.show())
+  mainWindow.on('maximize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('window:maximized', true)
+  })
+  mainWindow.on('unmaximize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('window:maximized', false)
+  })
 
   // ---------- 隐私模式（防截屏，默认关闭）----------
   // 窗口级能力：开了连你自己都截不了图，所以交给设置项控制，默认不启用。
@@ -90,6 +99,22 @@ function createWindow(): void {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+}
+
+function registerWindowIpc(): void {
+  ipcMain.handle('window:minimize', () => {
+    mainWindow?.minimize()
+  })
+  ipcMain.handle('window:toggleMaximize', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return false
+    if (mainWindow.isMaximized()) mainWindow.unmaximize()
+    else mainWindow.maximize()
+    return mainWindow.isMaximized()
+  })
+  ipcMain.handle('window:isMaximized', () => mainWindow?.isMaximized() ?? false)
+  ipcMain.handle('window:close', () => {
+    mainWindow?.close()
+  })
 }
 
 function startAutoLockTimer(): void {
@@ -148,6 +173,7 @@ if (!gotLock) {
     }
 
     createWindow()
+    registerWindowIpc()
     registerIpc()
     initUpdater((status) => {
       if (mainWindow && !mainWindow.isDestroyed()) sendUpdateStatus(mainWindow, status)

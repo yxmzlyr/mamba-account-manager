@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import BInput from './base/BInput.vue'
 import BButton from './base/BButton.vue'
+import WindowControls from './base/WindowControls.vue'
 
 const emit = defineEmits<{ (e: 'done'): void }>()
 
@@ -57,6 +58,9 @@ async function submit(): Promise<void> {
 
 <template>
   <div class="screen">
+    <div class="dragbar">
+      <WindowControls />
+    </div>
     <div class="corner tl">账号管理器 / SETUP</div>
     <div class="corner bl">AES-256-GCM · 仅本地存储</div>
 
@@ -139,6 +143,17 @@ async function submit(): Promise<void> {
   width: 100%;
   overflow: hidden;
   background: radial-gradient(120% 90% at 50% 42%, #0e0f12 0%, #08090b 100%);
+}
+.dragbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  display: flex;
+  justify-content: flex-end;
+  -webkit-app-region: drag;
+  z-index: 2;
 }
 
 .corner {

@@ -5,6 +5,7 @@ import AccountList from './AccountList.vue'
 import AccountDetail from './AccountDetail.vue'
 import ClipboardBar from './ClipboardBar.vue'
 import ModalHost from './ModalHost.vue'
+import WindowControls from './base/WindowControls.vue'
 import { clipboardBar } from '../composables/clipboard'
 import {
   addAccount,
@@ -31,6 +32,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <div class="view">
+    <div class="titlebar">
+      <span class="tb-title mono">账号管理器</span>
+      <WindowControls />
+    </div>
     <div class="main" :class="{ 'with-bar': clipboardBar.visible }">
       <Sidebar
         @add-account="addAccount"
@@ -56,13 +61,32 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <style scoped>
 .view {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   width: 100%;
+}
+.titlebar {
+  height: 32px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0 14px;
+  background: var(--bg-rail);
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+}
+.tb-title {
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  color: var(--text-4);
 }
 .main {
   position: relative;
   display: flex;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   width: 100%;
   overflow: hidden;
   background: var(--bg-app);

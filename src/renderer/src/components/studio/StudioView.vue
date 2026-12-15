@@ -2,6 +2,7 @@
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import Icon from '../base/Icon.vue'
 import BButton from '../base/BButton.vue'
+import WindowControls from '../base/WindowControls.vue'
 import ClipboardBar from '../ClipboardBar.vue'
 import ModalHost from '../ModalHost.vue'
 import StudioDrawer from './StudioDrawer.vue'
@@ -207,6 +208,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <button class="icon-tool" type="button" title="锁定（Ctrl L）" aria-label="锁定" @click="lockNow">
           <Icon name="lock" :size="16" />
         </button>
+        <span class="win-sep" aria-hidden="true" />
+        <WindowControls />
       </div>
     </header>
 
@@ -490,13 +493,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .topbar {
   height: 56px;
   flex: none;
-  padding: 0 20px;
+  padding: 0 4px 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   background: var(--bg-rail);
   border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
 }
 .brand {
   display: flex;
@@ -532,6 +536,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   align-items: center;
   gap: 8px;
   color: var(--text-3);
+  -webkit-app-region: no-drag;
   transition: border-color var(--dur-1) var(--ease-out);
 }
 .cmd-trigger:hover {
@@ -577,7 +582,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   display: flex;
   align-items: center;
   gap: 6px;
+  height: 100%;
   flex: none;
+  -webkit-app-region: no-drag;
+}
+.win-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--line-strong);
 }
 .icon-tool {
   width: 32px;
@@ -587,9 +600,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   align-items: center;
   justify-content: center;
   color: var(--text-2);
-  transition:
-    background-color var(--dur-1) var(--ease-out),
-    color var(--dur-1) var(--ease-out);
+  transition: color var(--dur-1) var(--ease-out);
 }
 .icon-tool:hover {
   background: var(--bg-hover);
@@ -629,9 +640,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   font-size: var(--fs-sm);
   color: var(--text-2);
   background: transparent;
-  transition:
-    background-color var(--dur-1) var(--ease-out),
-    color var(--dur-1) var(--ease-out);
+  transition: color var(--dur-1) var(--ease-out);
 }
 .tab:hover {
   background: var(--bg-hover);
@@ -781,7 +790,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   gap: 8px;
   font-size: var(--fs-meta);
   color: var(--text-2);
-  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  transition: border-color var(--dur-1) var(--ease-out);
 }
 .hmetric:hover {
   border-color: var(--line-emphasis);
@@ -821,9 +830,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   flex-direction: column;
   gap: 12px;
   cursor: pointer;
-  transition:
-    box-shadow var(--dur-1) var(--ease-out),
-    background-color var(--dur-1) var(--ease-out);
+  transition: box-shadow var(--dur-1) var(--ease-out);
 }
 .card:hover {
   box-shadow: var(--shadow-card-hover);
@@ -941,9 +948,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   align-items: center;
   justify-content: center;
   gap: 5px;
-  transition:
-    background-color var(--dur-1) var(--ease-out),
-    color var(--dur-1) var(--ease-out);
+  transition: color var(--dur-1) var(--ease-out);
 }
 .qact:hover {
   background: var(--copper-soft);

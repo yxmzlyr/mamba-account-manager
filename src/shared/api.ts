@@ -62,4 +62,10 @@ export interface Api {
   installUpdate(): Promise<void>
   onUpdateStatus(cb: (s: UpdateStatus) => void): () => void
   onLock(cb: () => void): () => void
+
+  windowMinimize(): Promise<void>
+  windowToggleMaximize(): Promise<boolean>
+  windowIsMaximized(): Promise<boolean>
+  windowClose(): Promise<void>
+  onWindowMaximized(cb: (maximized: boolean) => void): () => void
 }

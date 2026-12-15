@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import BInput from '../base/BInput.vue'
 import BButton from '../base/BButton.vue'
 import Icon from '../base/Icon.vue'
+import WindowControls from '../base/WindowControls.vue'
 import { unlock } from '../../composables/store'
 import { useClock } from '../../composables/clock'
 import { effectiveTheme, toggleStudioTheme } from '../../composables/ui'
@@ -44,15 +45,18 @@ async function submit(): Promise<void> {
 
 <template>
   <div class="screen">
-    <button
-      class="theme-btn"
-      type="button"
-      :title="effectiveTheme === 'dark' ? '切换浅色' : '切换暗色'"
-      aria-label="切换明暗主题"
-      @click="toggleStudioTheme"
-    >
-      <Icon :name="effectiveTheme === 'dark' ? 'sun' : 'moon'" :size="16" />
-    </button>
+    <div class="dragbar">
+      <button
+        class="theme-btn"
+        type="button"
+        :title="effectiveTheme === 'dark' ? '切换浅色' : '切换暗色'"
+        aria-label="切换明暗主题"
+        @click="toggleStudioTheme"
+      >
+        <Icon :name="effectiveTheme === 'dark' ? 'sun' : 'moon'" :size="15" />
+      </button>
+      <WindowControls />
+    </div>
 
     <div class="center">
       <div class="clock-box">
@@ -108,23 +112,32 @@ async function submit(): Promise<void> {
   justify-content: center;
   padding: 24px;
 }
-.theme-btn {
+.dragbar {
   position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 34px;
-  height: 34px;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  -webkit-app-region: drag;
+  z-index: 2;
+}
+.theme-btn {
+  width: 32px;
+  height: 28px;
   border-radius: var(--r-sm);
-  background: var(--bg-surface);
-  border: 1px solid var(--line-strong);
-  color: var(--text-2);
+  color: var(--text-3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  -webkit-app-region: no-drag;
 }
 .theme-btn:hover {
+  background: var(--bg-hover);
   color: var(--text-1);
-  border-color: var(--line-emphasis);
 }
 .center {
   width: 380px;

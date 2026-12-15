@@ -178,7 +178,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey, true))
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport to="#app-frame">
     <div class="pal-overlay" @mousedown.self="emit('close')">
       <div class="pal" role="dialog" aria-modal="true" aria-label="命令面板">
         <div class="pal-head">
@@ -227,7 +227,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey, true))
 
 <style scoped>
 .pal-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 1100;
   background: var(--overlay);

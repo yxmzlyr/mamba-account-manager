@@ -193,7 +193,13 @@ const api = {
       const i = lockCbs.indexOf(cb)
       if (i >= 0) lockCbs.splice(i, 1)
     }
-  }
+  },
+
+  windowMinimize: async () => undefined,
+  windowToggleMaximize: async () => false,
+  windowIsMaximized: async () => false,
+  windowClose: async () => undefined,
+  onWindowMaximized: () => () => undefined
 }
 
 contextBridge.exposeInMainWorld('api', api)

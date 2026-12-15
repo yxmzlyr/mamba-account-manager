@@ -12,7 +12,7 @@ const iconMap: Record<string, string> = {
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport to="#app-frame">
     <div class="toasts" role="status" aria-live="polite">
       <TransitionGroup name="toast">
         <div v-for="t in items" :key="t.id" class="toast" :class="t.type">
@@ -26,7 +26,7 @@ const iconMap: Record<string, string> = {
 
 <style scoped>
 .toasts {
-  position: fixed;
+  position: absolute;
   right: var(--s-6);
   /* 抬高到 68px：避开右栏状态台底部那枚「新增账号」主按钮 */
   bottom: 68px;

@@ -59,11 +59,14 @@ app.commandLine.appendSwitch('force-device-scale-factor', '1')
 
 app.whenReady().then(async () => {
   win = new BrowserWindow({
-    width: 1180,
-    height: 760,
+    width: 1212,
+    height: 792,
     useContentSize: true,
     show: true,
-    backgroundColor: '#131417',
+    frame: false,
+    transparent: true,
+    hasShadow: false,
+    backgroundColor: '#00000000',
     webPreferences: {
       preload: path.join(__dirname, 'preview-preload.cjs'),
       contextIsolation: true,
@@ -83,6 +86,8 @@ app.whenReady().then(async () => {
   })
 
   await win.loadFile(path.join(root, 'out', 'renderer', 'index.html'))
+  await run(`localStorage.removeItem('mamba.ui.v1')`)
+  await win.reload()
   await sleep(900)
 
   const result = {}
@@ -154,10 +159,10 @@ app.whenReady().then(async () => {
   await sleep(200)
   result.unlock = await clickText('解锁')
   await sleep(800)
-  win.setContentSize(940, 620)
+  win.setContentSize(972, 652)
   await sleep(600)
   await shot('11-narrow')
-  win.setContentSize(1180, 760)
+  win.setContentSize(1212, 792)
   await sleep(400)
 
   // 切换到工作室界面（浅色）

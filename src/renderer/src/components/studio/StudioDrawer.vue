@@ -512,7 +512,7 @@ function filterIssue(f: string): void {
 
 <style scoped>
 .drawer-mask {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 950;
   background: var(--overlay);

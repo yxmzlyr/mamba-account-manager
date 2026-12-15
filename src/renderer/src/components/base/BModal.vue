@@ -31,7 +31,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey, true))
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport to="#app-frame">
     <div class="overlay" @mousedown.self="onOverlay">
       <div
         class="panel"
@@ -62,7 +62,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey, true))
 
 <style scoped>
 .overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   background: var(--overlay);
   display: flex;
