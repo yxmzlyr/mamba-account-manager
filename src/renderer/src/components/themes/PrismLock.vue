@@ -4,9 +4,9 @@ import BInput from '../base/BInput.vue'
 import BButton from '../base/BButton.vue'
 import Icon from '../base/Icon.vue'
 import WindowControls from '../base/WindowControls.vue'
+import PrismBg from './PrismBg.vue'
 import { unlock } from '../../composables/store'
 import { useClock } from '../../composables/clock'
-import { effectiveTheme, toggleStudioTheme } from '../../composables/ui'
 
 const emit = defineEmits<{ (e: 'unlocked'): void }>()
 
@@ -44,17 +44,11 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="screen">
+  <div class="prism-lock">
+    <PrismBg />
+
     <div class="dragbar">
-      <button
-        class="theme-btn"
-        type="button"
-        :title="effectiveTheme === 'dark' ? '切换浅色' : '切换暗色'"
-        aria-label="切换明暗主题"
-        @click="toggleStudioTheme"
-      >
-        <Icon :name="effectiveTheme === 'dark' ? 'sun' : 'moon'" :size="15" />
-      </button>
+      <span class="tag mono">PRISM // LOCKED</span>
       <WindowControls />
     </div>
 
@@ -64,12 +58,14 @@ async function submit(): Promise<void> {
         <div class="date">{{ date }}</div>
       </div>
 
-      <div class="card">
-        <div class="logo-badge">
-          <Icon name="logo" :size="22" />
+      <div class="passcard">
+        <div class="pc-head">
+          <span class="pc-badge"><Icon name="logo" :size="20" /></span>
+          <span class="pc-mono mono">PASSKEY VAULT</span>
         </div>
-        <h1 class="title">账号管理器</h1>
-        <p class="desc">输入主密码以解锁加密库</p>
+
+        <h1 class="title">验证主密码</h1>
+        <p class="desc">解锁本地 AES-256-GCM 加密棱镜库</p>
 
         <div class="form">
           <BInput
@@ -89,59 +85,49 @@ async function submit(): Promise<void> {
             :disabled="!password"
             @click="submit"
           >
-            解锁账号库
+            解锁通行证库
           </BButton>
         </div>
 
         <p v-if="attempts > 1" class="attempts mono">第 {{ attempts }} 次尝试</p>
       </div>
-
-      <p class="foot mono">AES-256-GCM · scrypt · 仅本地存储</p>
     </div>
   </div>
 </template>
 
 <style scoped>
-.screen {
+.prism-lock {
   position: relative;
   height: 100%;
   width: 100%;
-  background: var(--bg-void);
+  background: var(--bg-app);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  overflow: hidden;
 }
 .dragbar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 36px;
+  height: 38px;
+  padding: 0 0 0 18px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
+  justify-content: space-between;
   -webkit-app-region: drag;
   z-index: 2;
 }
-.theme-btn {
-  width: 32px;
-  height: 28px;
-  border-radius: var(--r-sm);
+.tag {
+  font-size: 11px;
+  letter-spacing: 0.14em;
   color: var(--text-3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  -webkit-app-region: no-drag;
-}
-.theme-btn:hover {
-  background: var(--bg-hover);
-  color: var(--text-1);
 }
 .center {
+  position: relative;
+  z-index: 1;
   width: 380px;
-  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -151,7 +137,7 @@ async function submit(): Promise<void> {
   text-align: center;
 }
 .clock {
-  font-size: 40px;
+  font-size: 42px;
   font-weight: 500;
   line-height: 1;
   color: var(--text-1);
@@ -161,27 +147,36 @@ async function submit(): Promise<void> {
   font-size: var(--fs-sm);
   color: var(--text-3);
 }
-.card {
+.passcard {
   width: 100%;
-  padding: 28px 26px;
-  border-radius: var(--r-lg);
-  background: var(--bg-panel);
-  box-shadow: var(--shadow-pop);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+  padding: 26px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(22, 26, 43, 0.86), rgba(12, 14, 23, 0.92));
+  border: 1px solid var(--line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--shadow-pop);
+  backdrop-filter: blur(20px);
 }
-.logo-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--r-md);
+.pc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.pc-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--copper-soft);
+  border: 1px solid var(--copper-line);
   color: var(--copper);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
+}
+.pc-mono {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--copper-text);
 }
 .title {
   font-size: var(--fs-xl);
@@ -190,24 +185,19 @@ async function submit(): Promise<void> {
 }
 .desc {
   margin-top: 4px;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-meta);
   color: var(--text-3);
 }
 .form {
-  width: 100%;
-  margin-top: 20px;
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  text-align: left;
 }
 .attempts {
   margin-top: 12px;
-  font-size: var(--fs-micro);
-  color: var(--text-4);
-}
-.foot {
-  font-size: var(--fs-micro);
+  text-align: center;
+  font-size: 11px;
   color: var(--text-4);
 }
 </style>

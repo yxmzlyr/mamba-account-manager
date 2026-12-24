@@ -8,7 +8,7 @@ import Icon from './base/Icon.vue'
 import CategoryModal from './CategoryModal.vue'
 import ChangePasswordModal from './ChangePasswordModal.vue'
 import { state, refreshData, patchSettings } from '../composables/store'
-import { ui, setUiMode, type StudioTheme, type StudioLayout } from '../composables/ui'
+import { ui, setPrismBg, setCardSkin, type PrismBgMode, type CardSkin } from '../composables/ui'
 import { relativeTime } from '../composables/time'
 import { toastSuccess, toastError } from '../composables/toast'
 import type { Category, UpdateStatus } from '../../../shared/types'
@@ -58,15 +58,20 @@ const clipOptions = [
   { v: 60, label: '60 秒' }
 ]
 
-const themeOptions: { v: StudioTheme; label: string }[] = [
-  { v: 'light', label: '浅色' },
-  { v: 'dark', label: '暗色' },
-  { v: 'system', label: '跟随系统' }
+const BG_MODES: { id: PrismBgMode; name: string; desc: string }[] = [
+  { id: 'nebula', name: '影棚点阵', desc: '建筑微点阵 + 光标柔光' },
+  { id: 'aurora', name: '丝绸暗幕', desc: '低饱和柔光流幕漫射' },
+  { id: 'rays', name: '美术馆光束', desc: '斜向展厅聚光光束' },
+  { id: 'topo', name: '等高线地形', desc: '精密地图等高线纹路' },
+  { id: 'mesh', name: '建筑经纬网', desc: '地平线 + 3D 透视网格' }
 ]
 
-const layoutOptions: { v: StudioLayout; label: string }[] = [
-  { v: 'grid', label: '卡片网格' },
-  { v: 'list', label: '紧凑列表' }
+const CARD_SKINS: { id: CardSkin; name: string; desc: string }[] = [
+  { id: 'titanium', name: '曜石钛金', desc: '阳极拉丝钛金属 + 银白扫光' },
+  { id: 'obsidian-gold', name: '黑金锻造', desc: '哑光黑金 + 香槟金切边' },
+  { id: 'frosted-glass', name: '冰川磨砂', desc: '通透磨砂玻璃 + 冰晶高光' },
+  { id: 'carbon', name: '碳纤编织', desc: '2×2 斜纹碳纤维 + 竞速饰条' },
+  { id: 'pearl', name: '珠光镀铬', desc: '缎面珠光贝母 + 柔和色散' }
 ]
 
 const cfg = reactive({
@@ -275,96 +280,57 @@ const SHORTCUTS = [
           </div>
         </section>
 
-        <!-- 界面 -->
+        <!-- 界面：背景皮肤 & 卡片材质皮肤 -->
         <section v-else-if="activeTab === 'appearance'" class="sec">
-          <span class="sec-title">界面风格</span>
+          <span class="sec-title">空间背景皮肤</span>
+          <span class="opt-desc">作用于主界面、锁屏与建库页，也可在顶栏星芒按钮切换或为单个账号上传壁纸</span>
 
-          <div class="mode-grid">
+          <div class="bg-grid">
             <button
+              v-for="b in BG_MODES"
+              :key="b.id"
               class="mode-card"
-              :class="{ active: ui.mode === 'classic' }"
+              :class="{ active: ui.bg === b.id }"
               type="button"
-              @click="setUiMode('classic')"
+              @click="setPrismBg(b.id)"
             >
-              <div class="wire wire-classic" aria-hidden="true">
-                <span class="w-rail" />
-                <span class="w-list">
-                  <i /><i class="on" /><i />
-                </span>
-                <span class="w-panel">
-                  <i /><i />
-                </span>
+              <div class="wire" :class="`wire-${b.id}`" aria-hidden="true">
+                <span class="wlamp" />
+                <span v-if="b.id === 'nebula'" class="wdots" />
+                <span v-else-if="b.id === 'aurora'" class="waurora" />
+                <span v-else-if="b.id === 'rays'" class="wrays" />
+                <span v-else-if="b.id === 'topo'" class="wtopo" />
+                <span v-else class="wfloor" />
               </div>
               <div class="mode-meta">
-                <span class="mode-name">经典</span>
-                <span class="mode-desc">暗色铜橙 · 三栏键盘流</span>
-              </div>
-            </button>
-
-            <button
-              class="mode-card"
-              :class="{ active: ui.mode === 'studio' }"
-              type="button"
-              @click="setUiMode('studio')"
-            >
-              <div class="wire wire-studio" aria-hidden="true">
-                <span class="w-top" />
-                <span class="w-cards">
-                  <i /><i /><i /><i />
-                </span>
-              </div>
-              <div class="mode-meta">
-                <span class="mode-name">工作室</span>
-                <span class="mode-desc">浅/暗靛蓝 · 卡片网格与命令面板</span>
+                <span class="mode-name">{{ b.name }}</span>
+                <span class="mode-desc">{{ b.desc }}</span>
               </div>
             </button>
           </div>
 
-          <template v-if="ui.mode === 'studio'">
-            <div class="rule" />
-            <span class="sec-title">工作室选项</span>
+          <span class="sec-title" style="margin-top: 10px">卡片材质皮肤</span>
+          <span class="opt-desc">全局默认卡面材质；翻转任意卡片背面也可单独指定或上传卡图</span>
 
-            <div class="opt">
-              <span class="opt-name">主题配色</span>
-              <span class="opt-desc">可在工作室顶栏随时快速切换明暗</span>
-              <div class="chips">
-                <button
-                  v-for="o in themeOptions"
-                  :key="o.v"
-                  class="chip"
-                  :class="{ active: ui.theme === o.v }"
-                  type="button"
-                  @click="ui.theme = o.v"
-                >
-                  {{ o.label }}
-                </button>
+          <div class="skin-grid">
+            <button
+              v-for="s in CARD_SKINS"
+              :key="s.id"
+              class="mode-card"
+              :class="{ active: ui.cardSkin === s.id }"
+              type="button"
+              @click="setCardSkin(s.id)"
+            >
+              <div class="skin-preview" :class="`sp-${s.id}`" aria-hidden="true">
+                <span class="sp-chip" />
+                <span class="sp-line" />
               </div>
-            </div>
-
-            <div class="opt">
-              <span class="opt-name">默认视图</span>
-              <div class="chips">
-                <button
-                  v-for="o in layoutOptions"
-                  :key="o.v"
-                  class="chip"
-                  :class="{ active: ui.layout === o.v }"
-                  type="button"
-                  @click="ui.layout = o.v"
-                >
-                  {{ o.label }}
-                </button>
+              <div class="mode-meta">
+                <span class="mode-name">{{ s.name }}</span>
+                <span class="mode-desc">{{ s.desc }}</span>
               </div>
-            </div>
-
-            <div class="opt inline">
-              <div class="opt-main">
-                <span class="opt-name">显示安全评分概览条</span>
-                <span class="opt-desc">在列表上方展示 0–100 安全评分与可点击体检项</span>
-              </div>
-              <BToggle :model-value="ui.showHealth" @update:model-value="(v) => (ui.showHealth = v)" />
-            </div>
-          </template>
+            </button>
+          </div>
         </section>
 
         <!-- 分类 -->
@@ -617,11 +583,11 @@ const SHORTCUTS = [
   color: var(--text-1);
 }
 
-/* 界面风格切换卡 */
-.mode-grid {
+/* 背景氛围切换卡 */
+.bg-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
 .mode-card {
   display: flex;
@@ -646,7 +612,7 @@ const SHORTCUTS = [
 .mode-meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 .mode-name {
   font-size: var(--fs-sm);
@@ -657,83 +623,120 @@ const SHORTCUTS = [
   font-size: var(--fs-micro);
   color: var(--text-3);
 }
-
-/* 线框缩略图 */
 .wire {
+  position: relative;
   width: 100%;
-  height: 74px;
+  height: 76px;
   border-radius: var(--r-sm);
+  background: #06070b;
+  border: 1px solid var(--line-strong);
   overflow: hidden;
-  padding: 6px;
-  display: flex;
-  gap: 5px;
 }
-.wire-classic {
-  background: #131417;
-  border: 1px solid #2e3138;
+.wlamp {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 55%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #7dd3fc, #c084fc, transparent);
 }
-.wire-classic .w-rail {
-  width: 22%;
-  background: #0d0e11;
-  border-radius: 3px;
+.wfloor {
+  position: absolute;
+  inset: auto -10% -6px -10%;
+  height: 36px;
+  background-image:
+    linear-gradient(to right, rgba(125, 211, 252, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.25) 1px, transparent 1px);
+  background-size: 14px 10px;
+  mask-image: linear-gradient(to top, #000 10%, transparent);
 }
-.wire-classic .w-list {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.waurora {
+  position: absolute;
+  inset: 14px -10% 8px -10%;
+  background: radial-gradient(circle at 30% 45%, rgba(56, 189, 248, 0.35), transparent 55%),
+    radial-gradient(circle at 75% 55%, rgba(192, 132, 252, 0.35), transparent 55%);
+  filter: blur(8px);
 }
-.wire-classic .w-list i {
-  display: block;
-  height: 12px;
-  border-radius: 2px;
-  background: #1a1b1f;
+.wrays {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(155deg, transparent 35%, rgba(125, 211, 252, 0.22) 48%, transparent 60%),
+    linear-gradient(205deg, transparent 35%, rgba(192, 132, 252, 0.2) 48%, transparent 60%);
 }
-.wire-classic .w-list i.on {
-  background: #24262c;
-  box-shadow: inset 2px 0 0 #d98a50;
+.wdots {
+  position: absolute;
+  inset: 8px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-size: 10px 10px;
 }
-.wire-classic .w-panel {
-  width: 34%;
-  background: #17181c;
-  border-radius: 3px;
-  padding: 5px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.wire-classic .w-panel i {
-  display: block;
-  height: 8px;
-  border-radius: 2px;
-  background: #23252b;
+.wtopo {
+  position: absolute;
+  inset: 0;
+  opacity: 0.36;
+  background-image: radial-gradient(ellipse 48px 26px at 55% 52%, transparent 60%, rgba(255, 255, 255, 0.4) 64%, transparent 68%),
+    radial-gradient(ellipse 76px 42px at 55% 52%, transparent 72%, rgba(255, 255, 255, 0.26) 75%, transparent 78%);
 }
 
-.wire-studio {
-  background: #f4f5f8;
-  border: 1px solid #d8dbe3;
-  flex-direction: column;
-}
-.wire-studio .w-top {
-  height: 12px;
-  border-radius: 3px;
-  background: #ffffff;
-  border: 1px solid #e6e8ee;
-}
-.wire-studio .w-cards {
-  flex: 1;
+/* 卡片材质皮肤预览 */
+.skin-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
-.wire-studio .w-cards i {
-  display: block;
-  border-radius: 4px;
-  background: #ffffff;
-  border: 1px solid #e6e8ee;
+.skin-preview {
+  position: relative;
+  width: 100%;
+  height: 54px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
 }
-.wire-studio .w-cards i:first-child {
-  border-color: #5b5bd6;
+.sp-chip {
+  width: 12px;
+  height: 9px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.sp-line {
+  width: 56%;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.sp-titanium {
+  background: linear-gradient(145deg, #21242e, #0d0f14);
+}
+.sp-obsidian-gold {
+  border-color: rgba(230, 197, 135, 0.42);
+  background: linear-gradient(145deg, #1b1812, #090806);
+}
+.sp-obsidian-gold .sp-chip {
+  background: rgba(230, 197, 135, 0.52);
+}
+.sp-frosted-glass {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05));
+}
+.sp-carbon {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.4) 0 2px, transparent 2px 5px),
+    #13151a;
+}
+.sp-pearl {
+  background: linear-gradient(135deg, #232738, #12141e 55%, #1d1b2e);
+}
+.sp-pearl::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 25%, rgba(186, 230, 253, 0.22) 48%, rgba(221, 214, 254, 0.22) 58%, transparent 80%);
 }
 
 /* 分类列表 */

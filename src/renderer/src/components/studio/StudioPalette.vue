@@ -2,10 +2,10 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import Icon from '../base/Icon.vue'
 import { state, recentlyUpdated, categoryById, selectAccount } from '../../composables/store'
-import { ui, setUiMode, toggleStudioTheme } from '../../composables/ui'
+import { cyclePrismBg, PRISM_BG_LABELS } from '../../composables/ui'
 import { addAccount, openSettings, openSync, openBackup, lockNow } from '../../composables/modals'
 import { copySecret } from '../../composables/clipboard'
-import { toastInfo } from '../../composables/toast'
+import { toastInfo, toastSuccess } from '../../composables/toast'
 import type { Account } from '../../../../shared/types'
 
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -35,21 +35,14 @@ const commands = computed<PaletteItem[]>(() => [
     run: () => addAccount()
   },
   {
-    key: 'cmd-theme',
+    key: 'cmd-bg',
     kind: 'command',
-    title: '切换浅色 / 暗色主题',
-    sub: '工作室',
-    icon: 'sun',
-    run: () => toggleStudioTheme()
-  },
-  {
-    key: 'cmd-layout',
-    kind: 'command',
-    title: ui.layout === 'grid' ? '切换为紧凑列表视图' : '切换为卡片网格视图',
-    sub: '视图',
-    icon: ui.layout === 'grid' ? 'list' : 'grid',
+    title: '切换背景氛围（星尘网格 / 极光流幕 / 棱镜射线）',
+    sub: '外观',
+    icon: 'sparkles',
     run: () => {
-      ui.layout = ui.layout === 'grid' ? 'list' : 'grid'
+      const next = cyclePrismBg()
+      toastSuccess(`已切换背景：${PRISM_BG_LABELS[next]}`)
     }
   },
   {
@@ -75,14 +68,6 @@ const commands = computed<PaletteItem[]>(() => [
     sub: '备份 / TXT',
     icon: 'download',
     run: () => openBackup()
-  },
-  {
-    key: 'cmd-classic',
-    kind: 'command',
-    title: '切换到经典界面',
-    sub: '暗色铜橙 · 三栏',
-    icon: 'palette',
-    run: () => setUiMode('classic')
   },
   {
     key: 'cmd-lock',

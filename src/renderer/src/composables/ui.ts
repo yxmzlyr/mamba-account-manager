@@ -1,64 +1,51 @@
-import { reactive, watch, computed } from 'vue'
+import { reactive, watch } from 'vue'
 
 /**
- * 界面偏好：只存 localStorage，不进加密金库。
- * 这样锁屏 / 首次设置阶段也能按用户选择的界面渲染（金库锁定时读不到 settings）。
+ * Prism 背景与卡片材质偏好：存 localStorage，锁屏与建库页也可即时生效。
  */
-export type UiMode = 'classic' | 'studio'
-export type StudioTheme = 'light' | 'dark' | 'system'
-export type StudioLayout = 'grid' | 'list'
-export type StudioSort = 'updated' | 'title' | 'created' | 'category'
+export type PrismBgMode = 'nebula' | 'aurora' | 'rays' | 'topo' | 'mesh'
+export type CardSkin = 'titanium' | 'obsidian-gold' | 'frosted-glass' | 'carbon' | 'pearl'
+
+export const PRISM_BG_LABELS: Record<PrismBgMode, string> = {
+  nebula: '影棚点阵',
+  aurora: '丝绸暗幕',
+  rays: '美术馆光束',
+  topo: '等高线地形',
+  mesh: '建筑经纬网'
+}
+
+export const CARD_SKIN_LABELS: Record<CardSkin, string> = {
+  titanium: '曜石钛金',
+  'obsidian-gold': '黑金锻造',
+  'frosted-glass': '冰川磨砂',
+  carbon: '碳纤编织',
+  pearl: '珠光镀铬'
+}
 
 interface UiPrefs {
-  mode: UiMode
-  theme: StudioTheme
-  layout: StudioLayout
-  sort: StudioSort
-  /** 工作室：是否显示顶部安全概览 */
-  showHealth: boolean
+  bg: PrismBgMode
+  cardSkin: CardSkin
 }
 
-const KEY = 'mamba.ui.v1'
-
-const DEFAULTS: UiPrefs = {
-  mode: 'classic',
-  theme: 'light',
-  layout: 'grid',
-  sort: 'updated',
-  showHealth: true
-}
+const KEY = 'mamba.prism.ui.v1'
+const BG_ORDER: PrismBgMode[] = ['nebula', 'aurora', 'rays', 'topo', 'mesh']
+const SKIN_ORDER: CardSkin[] = ['titanium', 'obsidian-gold', 'frosted-glass', 'carbon', 'pearl']
 
 function load(): UiPrefs {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return { ...DEFAULTS }
+    if (!raw) return { bg: 'nebula', cardSkin: 'titanium' }
     const parsed = JSON.parse(raw) as Partial<UiPrefs>
-    return { ...DEFAULTS, ...parsed }
+    return {
+      bg: parsed.bg && BG_ORDER.includes(parsed.bg) ? parsed.bg : 'nebula',
+      cardSkin: parsed.cardSkin && SKIN_ORDER.includes(parsed.cardSkin) ? parsed.cardSkin : 'titanium'
+    }
   } catch {
-    return { ...DEFAULTS }
+    return { bg: 'nebula', cardSkin: 'titanium' }
   }
 }
 
 export const ui = reactive<UiPrefs>(load())
-
-const media = typeof window !== 'undefined' ? window.matchMedia('(prefers-color-scheme: dark)') : null
-const systemDark = reactive({ value: media?.matches ?? false })
-media?.addEventListener('change', (e) => {
-  systemDark.value = e.matches
-})
-
-/** 实际生效的明暗：经典界面恒为暗色 */
-export const effectiveTheme = computed<'light' | 'dark'>(() => {
-  if (ui.mode === 'classic') return 'dark'
-  if (ui.theme === 'system') return systemDark.value ? 'dark' : 'light'
-  return ui.theme
-})
-
-function apply(): void {
-  const root = document.documentElement
-  root.dataset.ui = ui.mode
-  root.dataset.theme = effectiveTheme.value
-}
 
 watch(
   () => ({ ...ui }),
@@ -71,15 +58,25 @@ watch(
   },
   { deep: true }
 )
-watch(effectiveTheme, apply)
-watch(() => ui.mode, apply)
-apply()
 
-export function setUiMode(mode: UiMode): void {
-  ui.mode = mode
+export function setPrismBg(bg: PrismBgMode): void {
+  ui.bg = bg
 }
 
-/** 工作室顶栏的明暗快捷切换：light ⇄ dark（system 视为当前生效值再取反） */
-export function toggleStudioTheme(): void {
-  ui.theme = effectiveTheme.value === 'dark' ? 'light' : 'dark'
+export function cyclePrismBg(): PrismBgMode {
+  const idx = BG_ORDER.indexOf(ui.bg)
+  const next = BG_ORDER[(idx + 1) % BG_ORDER.length]
+  ui.bg = next
+  return next
+}
+
+export function setCardSkin(skin: CardSkin): void {
+  ui.cardSkin = skin
+}
+
+export function cycleCardSkin(): CardSkin {
+  const idx = SKIN_ORDER.indexOf(ui.cardSkin)
+  const next = SKIN_ORDER[(idx + 1) % SKIN_ORDER.length]
+  ui.cardSkin = next
+  return next
 }

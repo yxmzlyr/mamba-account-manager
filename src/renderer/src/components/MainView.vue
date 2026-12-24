@@ -3,8 +3,6 @@ import { onMounted, onBeforeUnmount } from 'vue'
 import Sidebar from './Sidebar.vue'
 import AccountList from './AccountList.vue'
 import AccountDetail from './AccountDetail.vue'
-import ClipboardBar from './ClipboardBar.vue'
-import ModalHost from './ModalHost.vue'
 import WindowControls from './base/WindowControls.vue'
 import { clipboardBar } from '../composables/clipboard'
 import {
@@ -53,9 +51,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         @toggle-favorite="toggleFavorite"
       />
     </div>
-
-    <ClipboardBar />
-    <ModalHost />
   </div>
 </template>
 
