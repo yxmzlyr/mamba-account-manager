@@ -142,8 +142,17 @@ let offUpdate: (() => void) | null = null
 onMounted(async () => {
   offUpdate = window.api.onUpdateStatus((s) => {
     updStatus.value = s
-    checking.value = s.state === 'checking' || s.state === 'downloading'
+    checking.value = s.state === 'checking'
   })
+  try {
+    const cur = await window.api.getUpdateStatus()
+    if (cur && cur.state !== 'idle') {
+      updStatus.value = cur
+      checking.value = cur.state === 'checking'
+    }
+  } catch {
+    /* 静默降级 */
+  }
   try {
     const s = await window.api.syncStatus()
     if (s.enabled) {
@@ -167,14 +176,30 @@ async function checkUpdate(): Promise<void> {
   updStatus.value = { state: 'checking' }
   try {
     const r = await window.api.checkUpdate(feed)
-    if (r && (r.state === 'error' || r.state === 'not-available' || r.state === 'idle')) {
-      updStatus.value = r
-      checking.value = false
-    }
+    if (r) updStatus.value = r
   } catch {
-    checking.value = false
     updStatus.value = { state: 'error', message: '请求失败' }
+  } finally {
+    checking.value = false
   }
+}
+
+async function startDownload(): Promise<void> {
+  updStatus.value = { state: 'downloading', percent: 0, version: updStatus.value.version }
+  try {
+    const r = await window.api.downloadUpdate()
+    if (r && r.state !== 'idle') updStatus.value = r
+  } catch {
+    updStatus.value = { state: 'error', message: '下载失败' }
+  }
+}
+
+function dismissUpdate(): void {
+  updStatus.value = { state: 'idle' }
+}
+
+function installNow(): void {
+  void window.api.installUpdate()
 }
 
 const updText = computed(() => {
@@ -182,13 +207,13 @@ const updText = computed(() => {
     case 'checking':
       return '正在检查更新'
     case 'available':
-      return `发现新版本 ${updStatus.value.version}`
+      return `发现新版本 v${updStatus.value.version || ''}`
     case 'not-available':
       return '当前已是最新版本'
     case 'downloading':
       return `正在下载 ${updStatus.value.percent ?? 0}%`
     case 'downloaded':
-      return '更新已下载，重启后生效'
+      return `新版本 ${updStatus.value.version ? `v${updStatus.value.version} ` : ''}已下载就绪`
     case 'error':
       return `检查失败：${updStatus.value.message || '未知错误'}`
     default:
@@ -422,7 +447,21 @@ const SHORTCUTS = [
           />
 
           <div class="upd">
-            <BButton variant="secondary" size="sm" :loading="checking" @click="checkUpdate">检查更新</BButton>
+            <template v-if="updStatus.state === 'available'">
+              <BButton variant="primary" size="sm" @click="startDownload">立即下载</BButton>
+              <BButton variant="secondary" size="sm" @click="dismissUpdate">暂不更新</BButton>
+            </template>
+            <template v-else-if="updStatus.state === 'downloading'">
+              <div class="upd-bar" aria-hidden="true">
+                <div class="upd-fill" :style="{ width: `${updStatus.percent ?? 0}%` }" />
+              </div>
+            </template>
+            <template v-else-if="updStatus.state === 'downloaded'">
+              <BButton variant="primary" size="sm" @click="installNow">立即重启并更新</BButton>
+            </template>
+            <template v-else>
+              <BButton variant="secondary" size="sm" :loading="checking" @click="checkUpdate">检查更新</BButton>
+            </template>
             <span v-if="updText" class="upd-text" :class="{ error: updStatus.state === 'error' }">{{ updText }}</span>
           </div>
         </section>
@@ -845,8 +884,22 @@ const SHORTCUTS = [
 }
 .upd {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+.upd-bar {
+  width: 140px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.upd-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--copper);
+  transition: width 180ms ease;
 }
 .upd-text {
   font-size: var(--fs-meta);

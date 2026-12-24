@@ -8,6 +8,7 @@ let onStatus: OnStatus | null = null
 let cachedUpdater: any = null
 let currentFeedUrl = ''
 let lastLoadError = ''
+let lastStatus: UpdateStatus = { state: 'idle' }
 
 async function getUpdater(): Promise<any | null> {
   if (!app.isPackaged) {
@@ -46,7 +47,12 @@ async function getUpdater(): Promise<any | null> {
 }
 
 function emit(status: UpdateStatus): void {
+  lastStatus = status
   if (onStatus) onStatus(status)
+}
+
+export function getUpdateStatus(): UpdateStatus {
+  return lastStatus
 }
 
 export function initUpdater(cb: OnStatus): void {
@@ -58,6 +64,20 @@ function applyFeedUrl(updater: any, url: string): void {
   if (url === currentFeedUrl) return
   updater.setFeedURL({ provider: 'generic', url })
   currentFeedUrl = url
+}
+
+function formatUpdateError(err: any): UpdateStatus {
+  const raw = err?.message || String(err)
+  const isNetwork =
+    /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ERR_INTERNET_DISCONNECTED|net::|getaddrinfo/i.test(
+      raw
+    )
+  return {
+    state: 'error',
+    message: isNetwork
+      ? `连不上更新服务器（多半是网络或代理问题）。浏览器能打开 github.com 后再试一次。原始错误：${raw}`
+      : raw
+  }
 }
 
 export async function checkForUpdates(feedUrl: string): Promise<UpdateStatus> {
@@ -83,27 +103,34 @@ export async function checkForUpdates(feedUrl: string): Promise<UpdateStatus> {
   }
   try {
     applyFeedUrl(updater, url)
-    const result = await updater.checkForUpdates()
-    if (result && result.updateInfo && result.updateInfo.version) {
-      await updater.downloadUpdate()
-      return { state: 'downloading', version: result.updateInfo.version }
+    await updater.checkForUpdates()
+    if (lastStatus.state === 'checking') {
+      emit({ state: 'not-available' })
     }
-    const s: UpdateStatus = { state: 'not-available' }
+    return lastStatus
+  } catch (err: any) {
+    const s = formatUpdateError(err)
     emit(s)
     return s
-  } catch (err: any) {
-    const raw = err?.message || String(err)
-    // 网络类错误给一句人能看懂的结论，别只甩 ERR_xxx
-    const isNetwork =
-      /ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ERR_INTERNET_DISCONNECTED|net::|getaddrinfo/i.test(
-        raw
-      )
+  }
+}
+
+export async function downloadUpdate(): Promise<UpdateStatus> {
+  const updater = await getUpdater()
+  if (!updater) {
     const s: UpdateStatus = {
       state: 'error',
-      message: isNetwork
-        ? `连不上更新服务器（多半是网络或代理问题）。浏览器能打开 github.com 后再试一次。原始错误：${raw}`
-        : raw
+      message: lastLoadError || '自动更新不可用，请使用安装版'
     }
+    emit(s)
+    return s
+  }
+  try {
+    emit({ state: 'downloading', percent: 0, version: lastStatus.version })
+    await updater.downloadUpdate()
+    return lastStatus
+  } catch (err: any) {
+    const s = formatUpdateError(err)
     emit(s)
     return s
   }

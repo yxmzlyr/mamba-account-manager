@@ -11,7 +11,7 @@ import {
   importPlaintext,
   exportTxtTemplate
 } from './backup'
-import { checkForUpdates, installUpdate } from './updater'
+import { checkForUpdates, downloadUpdate, getUpdateStatus, installUpdate } from './updater'
 import { vaultPath, defaultBackupDir } from './paths'
 import type { AccountInput, PasswordOptions, Settings, UpdateStatus } from '../shared/types'
 
@@ -123,6 +123,8 @@ export function registerIpc(): void {
 
   // ---------- 更新 ----------
   handle('updater:check', (feedUrl: string) => checkForUpdates(feedUrl))
+  handle('updater:download', () => downloadUpdate())
+  handle('updater:status', () => getUpdateStatus())
   handle('updater:install', () => installUpdate())
 }
 

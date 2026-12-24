@@ -59,6 +59,8 @@ export interface Api {
   syncNow(): Promise<SyncResult>
 
   checkUpdate(feedUrl: string): Promise<UpdateStatus>
+  downloadUpdate(): Promise<UpdateStatus>
+  getUpdateStatus(): Promise<UpdateStatus>
   installUpdate(): Promise<void>
   onUpdateStatus(cb: (s: UpdateStatus) => void): () => void
   onLock(cb: () => void): () => void

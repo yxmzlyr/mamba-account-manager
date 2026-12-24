@@ -185,6 +185,8 @@ const api = {
   syncNow: async () => ({ ok: true, action: 'up-to-date', message: '已是最新' }),
 
   checkUpdate: async () => ({ state: 'not-available' }),
+  downloadUpdate: async () => ({ state: 'idle' }),
+  getUpdateStatus: async () => ({ state: 'idle' }),
   installUpdate: async () => undefined,
   onUpdateStatus: () => () => undefined,
   onLock: (cb) => {

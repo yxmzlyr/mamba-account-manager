@@ -45,6 +45,8 @@ const api: Api = {
   syncNow: () => ipcRenderer.invoke('sync:now'),
 
   checkUpdate: (feedUrl) => ipcRenderer.invoke('updater:check', feedUrl),
+  downloadUpdate: () => ipcRenderer.invoke('updater:download'),
+  getUpdateStatus: () => ipcRenderer.invoke('updater:status'),
   installUpdate: () => ipcRenderer.invoke('updater:install'),
 
   onUpdateStatus: (cb) => {

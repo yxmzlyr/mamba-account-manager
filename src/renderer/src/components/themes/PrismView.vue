@@ -428,7 +428,7 @@ onBeforeUnmount(() => {
             v-if="idx === activeIdx"
             class="slot-shadow"
             :style="{
-              transform: `translate(${-tilt.ry * 0.9}px, ${24 + tilt.rx * 0.9}px) scale(0.94)`
+              transform: `translate3d(${-tilt.ry * 0.9}px, ${24 + tilt.rx * 0.9}px, -40px) scale(0.94)`
             }"
           />
           <div class="flipper" :class="{ flipped: idx === activeIdx && flipped }">
@@ -859,6 +859,7 @@ onBeforeUnmount(() => {
 }
 .front {
   transform-style: preserve-3d;
+  transform: translateZ(2px);
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 2px),
     linear-gradient(148deg, #1a1c23 0%, #111318 52%, #0a0b0f 100%);
@@ -1034,6 +1035,7 @@ onBeforeUnmount(() => {
     rgba(226, 232, 240, 0.07) 56%,
     transparent 72%
   );
+  background-repeat: no-repeat;
   background-size: 240% 240%;
   background-position: var(--gx, 50%) var(--gy, 50%);
   mix-blend-mode: color-dodge;
@@ -1069,7 +1071,7 @@ onBeforeUnmount(() => {
   mask-composite: exclude;
 }
 .back {
-  transform: rotateY(180deg) translateZ(1px);
+  transform: rotateY(180deg) translateZ(2px);
   background: linear-gradient(145deg, rgba(16, 20, 36, 0.92), rgba(8, 10, 18, 0.96));
   backdrop-filter: blur(22px);
   gap: 10px;
